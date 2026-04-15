@@ -1,0 +1,10 @@
+{
+  "name": "chesskids",
+  "version": "1.0.0",
+  "description": "Fun kids' chess app — Georgian/English, free for everyone",
+  "private": true,
+  "scripts": {
+    "dev": "npx --yes serve .",
+    "start": "npx --yes serve ."
+  }
+}

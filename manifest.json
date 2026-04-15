@@ -1,0 +1,20 @@
+{
+  "name": "ChessKids — სახალისო ჭადრაკი",
+  "short_name": "ChessKids",
+  "description": "Fun chess for kids — Georgian & English",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#7ee8fa",
+  "theme_color": "#ff3a8c",
+  "lang": "ka",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

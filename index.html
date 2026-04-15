@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ff3a8c">
+<meta name="description" content="Fun chess for kids — Georgian & English, free for everyone">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ChessKids">
+<title>ChessKids — სახალისო ჭადრაკი</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --accent:#ff6b9d;--accent2:#ffd93d;--dark:#3a1a6b;--text:#2d1b69;
+    --square-l:#f5f5f5;--square-d:#1f1f1f;
+    --move:#7CFC00;--check:#ff3b3b;--gold:#ffd93d;
+  }
+  html,body{height:100%;font-family:'Comic Sans MS','Trebuchet MS',sans-serif;overflow-x:hidden}
+  body{
+    background:linear-gradient(180deg,#7ee8fa 0%,#a0d8ef 30%,#ffc0e0 70%,#ffd93d 100%);
+    background-attachment:fixed;
+    color:var(--text);min-height:100vh;position:relative;
+  }
+  /* Floating clouds + chess pieces background */
+  .bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .cloud{position:absolute;font-size:60px;opacity:.85;
+    animation:float linear infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.1))}
+  @keyframes float{
+    from{transform:translateX(-120px)}
+    to{transform:translateX(calc(100vw + 120px))}
+  }
+  .piece-deco{position:absolute;font-size:48px;opacity:.35;
+    animation:bobble 6s ease-in-out infinite;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
+  @keyframes bobble{
+    0%,100%{transform:translateY(0) rotate(-8deg)}
+    50%{transform:translateY(-20px) rotate(8deg)}
+  }
+  .rainbow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);
+    width:120vw;height:120vw;max-width:1400px;max-height:1400px;
+    background:conic-gradient(from 0deg,
+      #ff6b9d,#ffd93d,#7CFC00,#7ee8fa,#9b8cff,#ff6b9d);
+    border-radius:50%;opacity:.12;z-index:0;pointer-events:none;
+    animation:spinRb 40s linear infinite}
+  @keyframes spinRb{to{transform:translateX(-50%) rotate(360deg)}}
+
+  main{position:relative;z-index:2}
+
+  /* Header */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4));
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:3px solid #fff;
+    box-shadow:0 4px 24px rgba(0,0,0,.15);position:sticky;top:0;z-index:50;
+  }
+  .logo{font-size:clamp(22px,5vw,30px);font-weight:bold;
+    color:#ff3a8c;
+    text-shadow:2px 2px 0 #fff,3px 3px 0 #ffd93d,5px 5px 8px rgba(0,0,0,.2);
+    letter-spacing:1px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .logo .star{display:inline-block;animation:wobble 2s ease-in-out infinite;
+    color:#ffd93d;font-size:1.3em;
+    filter:drop-shadow(2px 2px 0 #ff3a8c)}
+  @keyframes wobble{0%,100%{transform:rotate(-10deg) scale(1)}50%{transform:rotate(10deg) scale(1.15)}}
+
+  .burger{width:54px;height:54px;border:none;
+    background:linear-gradient(135deg,#ffd93d,#ff9a3d);
+    border-radius:16px;cursor:pointer;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;gap:5px;
+    box-shadow:0 5px 0 #b8740b, 0 8px 20px rgba(255,154,61,.5),
+               inset 0 2px 0 rgba(255,255,255,.6);
+    transition:all .15s;position:relative;overflow:hidden}
+  .burger:active{transform:translateY(4px);box-shadow:0 1px 0 #b8740b, 0 3px 10px rgba(255,154,61,.5)}
+  .burger span{width:26px;height:4px;background:#5d2f0d;border-radius:4px;
+    transition:.3s;position:relative;z-index:1}
+  .burger.open span:nth-child(1){transform:translateY(9px) rotate(45deg)}
+  .burger.open span:nth-child(2){opacity:0}
+  .burger.open span:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+
+  /* Side menu — bright & readable */
+  .menu{
+    position:fixed;top:0;right:-360px;width:340px;max-width:90vw;height:100vh;
+    background:linear-gradient(180deg,#fff 0%,#fff7fb 100%);
+    border-left:5px solid #ffd93d;
+    box-shadow:-10px 0 40px rgba(0,0,0,.25);
+    transition:right .4s cubic-bezier(.4,0,.2,1);
+    z-index:100;padding:80px 22px 30px;overflow-y:auto;color:#2d1b69;
+  }
+  .menu.open{right:0}
+  .menu h3{margin:22px 0 10px;color:#ff3a8c;font-size:17px;font-weight:bold;
+    border-bottom:3px dashed #ffd93d;padding-bottom:6px;
+    letter-spacing:.5px}
+  .menu h3:first-of-type{margin-top:0}
+  .menu button, .menu input{
+    width:100%;padding:14px;margin:6px 0;border:none;border-radius:14px;
+    font-family:inherit;font-size:16px;cursor:pointer;
+    background:#fff;color:#2d1b69;
+    border:2px solid #e0d4f0;
+    box-shadow:0 3px 0 #c0b0e0;transition:all .12s;
+  }
+  .menu button{font-weight:bold}
+  .menu input{font-weight:normal}
+  .menu button:hover{border-color:#ff6b9d;background:#fff5f9}
+  .menu button:active{transform:translateY(2px);box-shadow:0 1px 0 #c0b0e0}
+  .menu button.primary{
+    background:linear-gradient(135deg,#ff6b9d,#ff3a8c);color:#fff;
+    border-color:#ff3a8c;
+    box-shadow:0 4px 0 #c91e6b
+  }
+  .menu button.go{
+    background:linear-gradient(135deg,#7CFC00,#3aa800);color:#fff;
+    border-color:#3aa800;
+    box-shadow:0 4px 0 #257500
+  }
+  .menu .row{display:flex;gap:8px}
+  .menu .row button{flex:1}
+  .overlay{position:fixed;inset:0;background:rgba(60,30,100,.4);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    z-index:90;opacity:0;pointer-events:none;transition:.3s}
+  .overlay.show{opacity:1;pointer-events:auto}
+
+  /* Main */
+  main{display:flex;flex-direction:column;align-items:center;padding:16px;gap:12px}
+  .status{
+    background:#fff;
+    border:3px solid #ffd93d;
+    padding:10px 22px;border-radius:30px;
+    font-weight:bold;font-size:clamp(15px,3.2vw,19px);color:#2d1b69;
+    box-shadow:0 4px 18px rgba(0,0,0,.18);
+    text-align:center;min-height:48px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .status .emoji{font-size:24px;animation:bounce 1s infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  .captured{display:flex;gap:2px;min-height:36px;font-size:24px;
+    background:rgba(255,255,255,.85);border:2px solid #fff;
+    padding:4px 14px;border-radius:20px;color:#2d1b69;
+    min-width:200px;justify-content:center;flex-wrap:wrap;
+    box-shadow:0 3px 12px rgba(0,0,0,.12)}
+
+  /* Board — classic black/white */
+  .board-wrap{position:relative;width:min(92vw,560px);aspect-ratio:1}
+  .board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);
+    grid-template-rows:repeat(8,1fr);border-radius:8px;overflow:hidden;
+    box-shadow:
+      0 15px 50px rgba(0,0,0,.7),
+      0 0 0 4px #2a2a2a,
+      0 0 0 8px #ffd93d,
+      0 0 30px rgba(255,217,61,.4);
+  }
+  .sq{display:flex;align-items:center;justify-content:center;font-size:clamp(26px,8vw,58px);
+    cursor:pointer;position:relative;user-select:none;transition:background .15s}
+  .sq.l{background:#f5f5f5;color:#000}
+  .sq.d{background:#1f1f1f;color:#fff}
+  .sq.sel{box-shadow:inset 0 0 0 4px #ffd93d}
+  .sq.sel.l{background:#fff3a8 !important}
+  .sq.sel.d{background:#5a4a0a !important}
+  .sq.move::after{content:'';position:absolute;width:32%;height:32%;
+    background:radial-gradient(circle,#7CFC00 0%,#3aa800 100%);
+    border-radius:50%;pointer-events:none;
+    box-shadow:0 0 12px #7CFC00;animation:pulse 1.2s infinite}
+  .sq.cap::after{content:'';position:absolute;inset:6%;
+    border:5px solid #ff5252;border-radius:50%;pointer-events:none;
+    background:transparent;box-shadow:0 0 12px #ff5252,inset 0 0 12px #ff5252;
+    animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:.85}}
+  .sq.check{animation:checkPulse .5s infinite}
+  @keyframes checkPulse{0%,100%{background:#ff3b3b !important}50%{background:#ffcdd2 !important}}
+  .sq .piece{transition:transform .2s;filter:drop-shadow(1px 2px 3px rgba(0,0,0,.5))}
+  .sq:active .piece{transform:scale(1.15)}
+  .sq.last{box-shadow:inset 0 0 0 3px rgba(255,217,61,.6)}
+
+  /* Fireworks canvas */
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(60,30,100,.5);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:300;padding:20px}
+  .modal.show{display:flex}
+  .modal-box{
+    background:#fff;
+    border:5px solid #ffd93d;
+    border-radius:24px;padding:32px 28px;max-width:440px;width:100%;text-align:center;
+    box-shadow:0 25px 60px rgba(0,0,0,.4);
+    animation:pop .4s ease;color:#2d1b69;position:relative}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+  .modal-box h2{color:#ff3a8c;margin-bottom:10px;font-size:30px;
+    text-shadow:2px 2px 0 #ffd93d}
+  .modal-box p{margin:10px 0;color:#5a4a8a;font-size:16px}
+  .modal-box input{width:100%;padding:14px;margin:10px 0;
+    border:3px solid #ffd93d;background:#fff;color:#2d1b69;
+    border-radius:14px;font-family:inherit;font-size:18px;text-align:center;outline:none;
+    font-weight:bold}
+  .modal-box input:focus{border-color:#ff3a8c;box-shadow:0 0 0 4px rgba(255,58,140,.2)}
+  .modal-box input::placeholder{color:#bbaadd;font-weight:normal}
+  .modal-box button{padding:16px 32px;margin:8px 4px;border:none;border-radius:16px;
+    font-family:inherit;font-size:18px;font-weight:bold;cursor:pointer;
+    background:linear-gradient(135deg,#7CFC00,#3aa800);color:#fff;
+    box-shadow:0 5px 0 #257500,0 6px 16px rgba(124,252,0,.3);
+    transition:all .15s}
+  .modal-box button:active{transform:translateY(3px);box-shadow:0 2px 0 #257500}
+  .modal-box button.skip{background:linear-gradient(135deg,#ddd,#bbb);color:#444;
+    box-shadow:0 5px 0 #888;font-size:14px;padding:10px 18px}
+  .modal-box .big{font-size:80px;margin:10px 0;
+    animation:spin 3s linear infinite}
+  @keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+  /* Promotion picker */
+  .promo{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  .promo button{font-size:42px;padding:8px 14px;background:#fff !important;color:#000 !important;
+    border:3px solid #ffd93d !important;
+    box-shadow:0 4px 0 #b8740b !important}
+
+  /* Level badges */
+  .level-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+  .level-btn{padding:14px 6px !important;font-size:14px !important;
+    background:#fff !important;color:#2d1b69 !important;
+    border:2px solid #e0d4f0 !important;
+    box-shadow:0 3px 0 #c0b0e0 !important;
+    text-align:center;line-height:1.3;font-weight:bold}
+  .level-btn.active{
+    background:linear-gradient(135deg,#ffd93d,#ff9a3d) !important;
+    color:#5d2f0d !important;
+    border-color:#ff9a3d !important;
+    transform:scale(1.05);
+    box-shadow:0 3px 0 #b8740b !important}
+  .level-btn .em{font-size:28px;display:block;margin-bottom:4px}
+
+  /* Avatar picker */
+  .avatar-pick{display:flex;gap:4px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+  .avatar-pick button{font-size:30px;padding:6px 10px;border-radius:14px !important;
+    background:#fff5f9 !important;
+    border:3px solid transparent !important;cursor:pointer;
+    transition:all .15s;width:auto !important;margin:2px !important;
+    box-shadow:0 2px 0 #c0b0e0 !important}
+  .avatar-pick button.sel{
+    border-color:#ff3a8c !important;
+    background:#ffe5f0 !important;
+    transform:scale(1.2);
+    box-shadow:0 2px 0 #c91e6b !important}
+
+  /* === Home screen === */
+  .home{display:flex;flex-direction:column;align-items:center;
+    padding:20px 16px 40px;gap:18px;max-width:680px;margin:0 auto}
+  .home.hidden{display:none}
+  .game-view{display:none}
+  .game-view.show{display:flex;flex-direction:column;align-items:center;
+    padding:16px;gap:12px}
+
+  .hero{text-align:center;margin-top:8px}
+  .hero h1{
+    font-size:clamp(36px,9vw,64px);
+    color:#ff3a8c;
+    text-shadow:3px 3px 0 #fff,5px 5px 0 #ffd93d,8px 8px 12px rgba(0,0,0,.25);
+    letter-spacing:2px;line-height:1;
+    animation:heroPop 1s ease}
+  @keyframes heroPop{0%{transform:scale(0) rotate(-15deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .hero .king{font-size:clamp(60px,15vw,100px);display:inline-block;
+    animation:kingBounce 2s ease-in-out infinite;
+    filter:drop-shadow(4px 4px 0 #ff3a8c)}
+  @keyframes kingBounce{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(5deg)}}
+  .hero p{font-size:clamp(15px,3.5vw,18px);color:#5a3a8a;font-weight:bold;
+    margin-top:8px;text-shadow:1px 1px 0 #fff}
+
+  /* Player chip on home */
+  .player-chip{
+    display:flex;align-items:center;gap:14px;
+    background:#fff;padding:14px 22px;border-radius:30px;
+    border:4px solid #ffd93d;
+    box-shadow:0 6px 0 #c9a200,0 8px 20px rgba(0,0,0,.15);
+    cursor:pointer;transition:all .15s;
+    min-width:240px;
+  }
+  .player-chip:active{transform:translateY(3px);box-shadow:0 3px 0 #c9a200}
+  .player-chip .ava{font-size:48px;line-height:1}
+  .player-chip .info{display:flex;flex-direction:column;align-items:flex-start}
+  .player-chip .name{font-size:20px;font-weight:bold;color:#2d1b69}
+  .player-chip .edit{font-size:12px;color:#ff3a8c;font-weight:bold}
+
+  /* PLAY giant button */
+  .play-btn{
+    width:100%;max-width:380px;
+    padding:24px;border:none;border-radius:24px;cursor:pointer;
+    font-family:inherit;font-size:clamp(22px,5vw,30px);font-weight:bold;
+    background:linear-gradient(135deg,#7CFC00,#3aa800);
+    color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.2);
+    box-shadow:0 8px 0 #257500,0 12px 30px rgba(124,252,0,.5);
+    transition:all .15s;
+    animation:playPulse 1.5s ease-in-out infinite;
+  }
+  .play-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #257500}
+  @keyframes playPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+  /* Section card */
+  .card{
+    width:100%;background:rgba(255,255,255,.85);
+    border:3px solid #fff;border-radius:20px;
+    padding:14px 16px;
+    box-shadow:0 6px 18px rgba(0,0,0,.12);
+  }
+  .card h3{
+    color:#ff3a8c;font-size:16px;margin-bottom:10px;
+    display:flex;align-items:center;gap:6px;
+    text-shadow:1px 1px 0 #fff}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .row-btns button{
+    flex:1;min-width:90px;
+    padding:12px;border:none;border-radius:14px;cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:bold;
+    background:#fff;color:#2d1b69;
+    border:2px solid #e0d4f0;box-shadow:0 3px 0 #c0b0e0;
+    transition:all .12s;
+  }
+  .row-btns button:active{transform:translateY(2px);box-shadow:0 1px 0 #c0b0e0}
+  .row-btns button.active{
+    background:linear-gradient(135deg,#ffd93d,#ff9a3d);
+    color:#5d2f0d;border-color:#ff9a3d;box-shadow:0 3px 0 #b8740b}
+  .lvl-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .lvl-row button{padding:10px 4px;font-size:12px;line-height:1.2}
+  .lvl-row button .em{display:block;font-size:24px;margin-bottom:3px}
+
+  .stats-mini{
+    display:flex;justify-content:space-around;gap:8px;
+    background:#fff;border-radius:14px;padding:10px;
+    border:2px solid #ffd93d;
+  }
+  .stats-mini div{text-align:center;flex:1}
+  .stats-mini .n{font-size:24px;font-weight:bold;color:#ff3a8c}
+  .stats-mini .l{font-size:11px;color:#5a4a8a;font-weight:bold;text-transform:uppercase}
+
+  /* Home button shown only during game */
+  .home-btn{width:54px;height:54px;border:none;
+    background:linear-gradient(135deg,#ffd93d,#ff9a3d);
+    border-radius:16px;cursor:pointer;font-size:26px;
+    box-shadow:0 5px 0 #b8740b,0 8px 20px rgba(255,154,61,.5);
+    display:none;align-items:center;justify-content:center;
+    transition:all .15s}
+  .home-btn.show{display:flex}
+  .home-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b8740b}
+
+  /* Tutor tooltip */
+  .tutor{position:fixed;bottom:-200px;left:50%;transform:translateX(-50%);
+    background:#fff;border:3px solid #9b8cff;border-radius:18px;
+    padding:14px 20px;max-width:90vw;text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:55;
+    transition:bottom .3s ease;color:#2d1b69;font-weight:bold;
+    display:flex;align-items:center;gap:12px}
+  .tutor.show{bottom:20px}
+  .tutor .pic{font-size:36px}
+  .tutor .txt{font-size:14px;line-height:1.3;text-align:left;max-width:280px}
+  .tutor .txt b{color:#ff3a8c;display:block;font-size:16px;margin-bottom:2px}
+
+  /* Achievements grid */
+  .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+  .ach{background:#f5f0ff;border:2px solid #e0d4f0;border-radius:14px;
+    padding:8px 4px;text-align:center;transition:all .2s;
+    opacity:.4;filter:grayscale(.7)}
+  .ach.unlocked{opacity:1;filter:none;
+    background:linear-gradient(135deg,#fff5e0,#ffe5c0);border-color:#ffd93d;
+    box-shadow:0 3px 0 #c9a200}
+  .ach .em{font-size:28px;display:block}
+  .ach .nm{font-size:10px;color:#5a4a8a;font-weight:bold;margin-top:2px;line-height:1.1}
+
+  /* Star rating on level buttons */
+  .lvl-row button{position:relative}
+  .lvl-stars{position:absolute;top:2px;right:4px;font-size:9px;color:#ff9a3d;font-weight:bold}
+
+  /* Puzzles */
+  .puzzle-info{
+    background:#fff;border:3px solid #9b8cff;border-radius:18px;
+    padding:12px 18px;text-align:center;color:#2d1b69;
+    box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:560px;width:100%}
+  .puzzle-info .num{font-size:13px;color:#9b8cff;font-weight:bold;text-transform:uppercase;letter-spacing:1px}
+  .puzzle-info .goal{font-size:18px;font-weight:bold;margin-top:4px}
+  .puzzle-info .hint{font-size:13px;color:#5a4a8a;margin-top:6px}
+
+  /* Mobile tuning */
+  @media (max-width:500px){
+    header{padding:8px 12px}
+    .home{padding:14px 12px 30px;gap:14px}
+    .game-view{padding:10px;gap:8px}
+    .captured{min-width:auto;font-size:18px}
+    .player-chip{min-width:auto;width:100%;justify-content:center}
+  }
+
+  /* Coords */
+  .coords{position:absolute;pointer-events:none;font-size:10px;color:#5d2f0d;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="rainbow"></div>
+<div class="bg-deco" id="bgDeco"></div>
+<canvas id="fx"></canvas>
+
+<header>
+  <div class="logo"><span class="star">♞</span> ChessKids</div>
+  <button class="home-btn" id="homeBtn" aria-label="home" onclick="goHome()">🏠</button>
+</header>
+
+<main>
+  <!-- HOME / LANDING -->
+  <section class="home" id="home">
+    <div class="hero">
+      <div class="king">♚</div>
+      <h1>ChessKids</h1>
+      <p data-i="tagline">ისწავლე ჭადრაკი ხალისით! 🎉</p>
+    </div>
+
+    <div class="player-chip" onclick="openRename()" id="playerChip"></div>
+
+    <button class="play-btn" onclick="startPlay()" data-i="bigPlay">▶ თამაში</button>
+
+    <button class="play-btn" onclick="startPuzzles()" data-i="bigPuzzle"
+      style="background:linear-gradient(135deg,#9b8cff,#6a4cff);box-shadow:0 8px 0 #4a2fc9,0 12px 30px rgba(155,140,255,.5);animation:none;font-size:clamp(18px,4vw,24px);padding:18px">
+      🧩 პაზლები
+    </button>
+
+    <button class="play-btn" id="installBtn" onclick="installApp()" data-i="install"
+      style="display:none;background:linear-gradient(135deg,#ffd93d,#ff9a3d);box-shadow:0 8px 0 #b8740b,0 12px 30px rgba(255,154,61,.5);animation:none;font-size:clamp(16px,3.5vw,20px);padding:16px;color:#5d2f0d;text-shadow:none">
+      📲 დააყენე აპი
+    </button>
+
+    <div class="card">
+      <h3>🎯 <span data-i="level">დონე</span></h3>
+      <div class="lvl-row" id="levels"></div>
+    </div>
+
+    <div class="card">
+      <h3>🌍 <span data-i="language">ენა / Language</span></h3>
+      <div class="row-btns">
+        <button id="langKa" onclick="setLang('ka')">🇬🇪 ქართული</button>
+        <button id="langEn" onclick="setLang('en')">🇬🇧 English</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔊 <span data-i="sound">ხმა</span></h3>
+      <div class="row-btns">
+        <button id="sndOn" onclick="toggleSound(true)">🔔 <span data-i="on">ჩართული</span></button>
+        <button id="sndOff" onclick="toggleSound(false)">🔕 <span data-i="off">გამორთული</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🏆 <span data-i="stats">სტატისტიკა</span></h3>
+      <div class="stats-mini" id="stats"></div>
+      <div id="streakBox" style="margin-top:10px;text-align:center;font-weight:bold;color:#ff3a8c"></div>
+    </div>
+
+    <div class="card">
+      <h3>🏅 <span data-i="achievements">ჯილდოები</span></h3>
+      <div class="ach-grid" id="achGrid"></div>
+    </div>
+  </section>
+
+  <!-- PUZZLES -->
+  <section class="game-view" id="puzzles">
+    <div class="puzzle-info" id="puzzleInfo"></div>
+    <div class="status" id="puzzleStatus"></div>
+    <div class="board-wrap">
+      <div class="board" id="puzzleBoard"></div>
+    </div>
+    <div class="row-btns" style="width:min(92vw,560px)">
+      <button onclick="prevPuzzle()" data-i="prev">⬅ წინა</button>
+      <button onclick="resetPuzzle()" data-i="reset">↻ თავიდან</button>
+      <button onclick="nextPuzzle()" data-i="next">შემდეგი ➡</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="game-view" id="game">
+    <div class="captured" id="capTop"></div>
+    <div class="status" id="status"></div>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+    <div class="captured" id="capBot"></div>
+    <div class="row-btns" style="width:min(92vw,560px)">
+      <button onclick="undoMove()" data-i="undo">⟲ უკან</button>
+      <button onclick="flipBoard()" data-i="flip">🔄 ბრუნი</button>
+      <button onclick="newGame()" data-i="newgame">🎮 ახალი</button>
+    </div>
+  </section>
+</main>
+
+<!-- Tutor tooltip -->
+<div id="tutor" class="tutor"></div>
+
+<!-- Blunder warning modal -->
+<div class="modal" id="blunderModal">
+  <div class="modal-box" style="border-color:#ff3a8c">
+    <div class="big" style="animation:none">⚠️</div>
+    <h2 data-i="blunderTitle">გააცნობიე...</h2>
+    <p id="blunderText"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button onclick="confirmBlunder()" data-i="blunderYes" style="background:linear-gradient(135deg,#ff6b9d,#ff3a8c);box-shadow:0 5px 0 #c91e6b">სრულდეს</button>
+      <button onclick="cancelBlunder()" class="skip" data-i="blunderNo">ვცადო სხვა</button>
+    </div>
+  </div>
+</div>
+
+<!-- Welcome modal — optional rename -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <div class="big">♚</div>
+    <h2 data-i="welcome">მოგესალმები!</h2>
+    <p data-i="enterName">დაირქვი სახელი (სურვილისამებრ)</p>
+    <input id="nameInput" maxlength="20" placeholder="..." autocomplete="off">
+    <div>
+      <label style="font-size:14px;color:#5a4a8a;display:block;margin-top:8px;font-weight:bold" data-i="pickAvatar">აირჩიე ავატარი:</label>
+      <div id="avatars" class="avatar-pick"></div>
+    </div>
+    <button onclick="registerUser()" data-i="start">დაწყება 🚀</button>
+  </div>
+</div>
+
+<!-- Game over modal -->
+<div class="modal" id="endModal">
+  <div class="modal-box">
+    <div class="big" id="endEmoji">🏆</div>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button onclick="newGame();closeModal('endModal')" data-i="playAgain">ისევ თამაში 🎮</button>
+  </div>
+</div>
+
+<!-- Promotion -->
+<div class="modal" id="promoModal">
+  <div class="modal-box">
+    <h2 data-i="promote">პიონი გადააქციე!</h2>
+    <div class="promo" id="promoChoices"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   i18n
+========================================================= */
+const I18N = {
+  ka:{
+    title:'♞ ChessKids',profile:'👤 პროფილი',logout:'გასვლა',level:'🎯 დონე',
+    language:'🌍 ენა / Language',sound:'🔊 ხმა',game:'🎮 თამაში',
+    newgame:'ახალი თამაში',undo:'⟲ უკან',flip:'🔄 დაფის შეტრიალება',
+    stats:'🏆 სტატისტიკა',welcome:'მოგესალმები!',enterName:'ჩაწერე შენი სახელი რომ დავიწყოთ',
+    pickAvatar:'აირჩიე ავატარი:',start:'დაწყება 🚀',playAgain:'ისევ თამაში 🎮',
+    promote:'პიონი გადააქციე!',
+    yourTurn:'შენი სვლაა! 🙂',aiTurn:'კომპიუტერი ფიქრობს... 🤔',
+    check:'შაჰი! ⚠️',mate:'მატი! 👑',stale:'პატი — ფრე 🤝',
+    youWin:'🎉 გილოცავ! გაიმარჯვე!',youLose:'😢 კომპმა მოიგო! კიდევ სცადე!',
+    draw:'ფრე! 🤝',wins:'გამარჯვება',losses:'დამარცხება',draws:'ფრე',
+    levels:['🐣 ახალი','🐰 ადვილი','🐯 საშუალო','🦁 რთული'],
+    welcomeBack:'კეთილი იყოს დაბრუნება',rename:'✏️ სახელი / ავატარი',
+    tagline:'ისწავლე ჭადრაკი ხალისით! 🎉',bigPlay:'▶ თამაში',on:'ჩართული',off:'გამორთული',
+    bigPuzzle:'🧩 პაზლები',install:'📲 დააყენე აპი',achievements:'ჯილდოები',
+    blunderTitle:'⚠️ ფრთხილად!',blunderYes:'სრულდეს',blunderNo:'ვცადო სხვა',
+    prev:'⬅ წინა',next:'შემდეგი ➡',reset:'↻ თავიდან',
+  },
+  en:{
+    title:'♞ ChessKids',profile:'👤 Profile',logout:'Log out',level:'🎯 Level',
+    language:'🌍 Language',sound:'🔊 Sound',game:'🎮 Game',
+    newgame:'New Game',undo:'⟲ Undo',flip:'🔄 Flip Board',
+    stats:'🏆 Stats',welcome:'Welcome!',enterName:'Enter your name to start',
+    pickAvatar:'Pick an avatar:',start:'Start 🚀',playAgain:'Play Again 🎮',
+    promote:'Promote your pawn!',
+    yourTurn:'Your turn! 🙂',aiTurn:'Computer thinking... 🤔',
+    check:'Check! ⚠️',mate:'Checkmate! 👑',stale:'Stalemate — draw 🤝',
+    youWin:'🎉 You win! Congrats!',youLose:'😢 Computer won! Try again!',
+    draw:'Draw! 🤝',wins:'Wins',losses:'Losses',draws:'Draws',
+    levels:['🐣 Beginner','🐰 Easy','🐯 Medium','🦁 Hard'],
+    welcomeBack:'Welcome back',rename:'✏️ Name / Avatar',
+    tagline:'Learn chess the fun way! 🎉',bigPlay:'▶ PLAY',on:'On',off:'Off',
+    bigPuzzle:'🧩 Puzzles',install:'📲 Install App',achievements:'Achievements',
+    blunderTitle:'⚠️ Careful!',blunderYes:'Do it',blunderNo:'Try another',
+    prev:'⬅ Prev',next:'Next ➡',reset:'↻ Restart',
+  }
+};
+let lang = localStorage.getItem('ck_lang') || 'ka';
+function t(k){return I18N[lang][k]}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.dataset.i; if(I18N[lang][k]) el.textContent=I18N[lang][k];
+  });
+  renderLevels();renderStats();updateStatus();renderProfile();
+}
+function setLang(l){
+  lang=l;localStorage.setItem('ck_lang',l);applyLang();playSfx('click');
+  document.getElementById('langKa').classList.toggle('active',l==='ka');
+  document.getElementById('langEn').classList.toggle('active',l==='en');
+}
+
+/* =========================================================
+   Sound (Web Audio)
+========================================================= */
+let soundOn = localStorage.getItem('ck_sound')!=='0';
+let actx=null;
+function ac(){if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();return actx}
+function beep(freq,dur=0.12,type='sine',gain=0.18){
+  if(!soundOn) return;
+  try{
+    const c=ac();const o=c.createOscillator();const g=c.createGain();
+    o.type=type;o.frequency.value=freq;o.connect(g);g.connect(c.destination);
+    g.gain.setValueAtTime(gain,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+dur);
+    o.start();o.stop(c.currentTime+dur);
+  }catch(e){}
+}
+function playSfx(kind){
+  if(!soundOn) return;
+  switch(kind){
+    case 'click':beep(600,.05,'square',.1);break;
+    case 'move':beep(440,.08,'triangle');setTimeout(()=>beep(520,.08,'triangle'),60);break;
+    case 'capture':beep(220,.1,'sawtooth',.2);setTimeout(()=>beep(160,.14,'sawtooth',.2),80);break;
+    case 'check':beep(880,.1,'square',.2);setTimeout(()=>beep(1100,.1,'square',.2),120);break;
+    case 'win':
+      [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.22),i*120));break;
+    case 'lose':
+      [400,340,280,220].forEach((f,i)=>setTimeout(()=>beep(f,.2,'sine',.18),i*140));break;
+    case 'select':beep(800,.04,'sine',.1);break;
+    case 'castle':beep(300,.1,'triangle');setTimeout(()=>beep(500,.1,'triangle'),80);setTimeout(()=>beep(700,.12,'triangle'),160);break;
+  }
+}
+function toggleSound(on){
+  soundOn=on;localStorage.setItem('ck_sound',on?'1':'0');
+  document.getElementById('sndOn').classList.toggle('active',on);
+  document.getElementById('sndOff').classList.toggle('active',!on);
+  if(on) playSfx('click');
+}
+
+/* =========================================================
+   User / profile
+========================================================= */
+const AVATARS=['🦁','🐯','🐸','🦊','🐼','🐨','🐵','🦄','🐲','🦖','👸','🤴','🧚','🧙'];
+let user=null;
+function loadUser(){
+  const s=localStorage.getItem('ck_user');
+  if(s){user=JSON.parse(s);return true}
+  return false;
+}
+function saveUser(){localStorage.setItem('ck_user',JSON.stringify(user))}
+function renderProfile(){
+  const chip=document.getElementById('playerChip');
+  if(!chip||!user) return;
+  const editTxt = lang==='ka'?'შეცვალე ✏️':'change ✏️';
+  chip.innerHTML=`
+    <div class="ava">${user.avatar}</div>
+    <div class="info">
+      <div class="name">${user.name}</div>
+      <div class="edit">${editTxt}</div>
+    </div>`;
+}
+function renderAvatars(selected){
+  const d=document.getElementById('avatars');
+  d.innerHTML=AVATARS.map(a=>`<button type="button" class="${a===selected?'sel':''}" onclick="pickAvatar('${a}')">${a}</button>`).join('');
+}
+let tmpAvatar='🦁';
+function pickAvatar(a){tmpAvatar=a;renderAvatars(a);playSfx('click')}
+function registerUser(){
+  const input=document.getElementById('nameInput');
+  const n=input.value.trim() || (lang==='ka'?'პატარა მოთამაშე':'Little Player');
+  if(!user) user={name:n,avatar:tmpAvatar,stats:{w:0,l:0,d:0}};
+  else {user.name=n;user.avatar=tmpAvatar}
+  saveUser();closeModal('loginModal');renderProfile();renderStats();
+  playSfx('win');fireworks(1800);
+}
+function openRename(){
+  closeMenu();
+  if(user){
+    document.getElementById('nameInput').value=user.name;
+    tmpAvatar=user.avatar;
+  }
+  renderAvatars(tmpAvatar);
+  openModal('loginModal');
+  setTimeout(()=>document.getElementById('nameInput').focus(),300);
+}
+function logout(){
+  if(!confirm(lang==='ka'?'ნამდვილად გასვლა?':'Really log out?')) return;
+  localStorage.removeItem('ck_user');user=null;location.reload();
+}
+
+function renderStats(){
+  const el=document.getElementById('stats');
+  if(!el||!user) return;
+  const s=user.stats;
+  el.innerHTML=`
+    <div><div class="n">${s.w}</div><div class="l">🏆 ${t('wins')}</div></div>
+    <div><div class="n">${s.l}</div><div class="l">💔 ${t('losses')}</div></div>
+    <div><div class="n">${s.d}</div><div class="l">🤝 ${t('draws')}</div></div>`;
+}
+
+/* =========================================================
+   Level
+========================================================= */
+let level = parseInt(localStorage.getItem('ck_level')||'1');
+function renderLevels(){
+  const g=document.getElementById('levels');
+  if(!g) return;
+  if(user) ensureProgress();
+  g.innerHTML=t('levels').map((L,i)=>{
+    const [em,...rest]=L.split(' ');
+    const s=user&&user.stars?user.stars[i]:0;
+    const stars = s>0 ? `<span class="lvl-stars">${'⭐'.repeat(s)}</span>` : '';
+    return `<button class="${i===level?'active':''}" onclick="setLevel(${i})">
+      ${stars}<span class="em">${em}</span>${rest.join(' ')}</button>`;
+  }).join('');
+}
+function setLevel(l){level=l;localStorage.setItem('ck_level',l);renderLevels();playSfx('click')}
+
+/* =========================================================
+   Chess engine (from scratch)
+   Board: 8x8 array. Pieces: 'P','N','B','R','Q','K' uppercase=white, lowercase=black
+========================================================= */
+const PIECES={
+  P:'♙',N:'♘',B:'♗',R:'♖',Q:'♕',K:'♔',
+  p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'
+};
+const START=[
+  ['r','n','b','q','k','b','n','r'],
+  ['p','p','p','p','p','p','p','p'],
+  ['.','.','.','.','.','.','.','.'],
+  ['.','.','.','.','.','.','.','.'],
+  ['.','.','.','.','.','.','.','.'],
+  ['.','.','.','.','.','.','.','.'],
+  ['P','P','P','P','P','P','P','P'],
+  ['R','N','B','Q','K','B','N','R']
+];
+let state={
+  board:null,turn:'w',
+  castling:{wK:true,wQ:true,bK:true,bQ:true},
+  ep:null, // [r,c]
+  history:[],
+  captured:{w:[],b:[]},
+  flipped:false,
+  selected:null,
+  legalForSel:[],
+  pendingPromotion:null,
+};
+function cloneBoard(b){return b.map(r=>r.slice())}
+function isWhite(p){return p!=='.'&&p===p.toUpperCase()}
+function isBlack(p){return p!=='.'&&p===p.toLowerCase()}
+function sideOf(p){return p==='.'?null:(isWhite(p)?'w':'b')}
+function inB(r,c){return r>=0&&r<8&&c>=0&&c<8}
+
+function initGame(){
+  state.board=cloneBoard(START);
+  state.turn='w';
+  state.castling={wK:true,wQ:true,bK:true,bQ:true};
+  state.ep=null;state.history=[];state.captured={w:[],b:[]};
+  state.selected=null;state.legalForSel=[];state.pendingPromotion=null;
+  state.cleanGame=true;state.didCastle=false;state.gameLevel=level;
+}
+
+function genPseudo(board,turn,castling,ep){
+  const moves=[];
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=board[r][c]; if(p==='.') continue;
+    if(sideOf(p)!==turn) continue;
+    const up=p.toUpperCase();
+    if(up==='P'){
+      const dir=turn==='w'?-1:1;
+      const startRow=turn==='w'?6:1;
+      // forward
+      if(inB(r+dir,c)&&board[r+dir][c]==='.'){
+        pushPawn(moves,r,c,r+dir,c,board,turn);
+        if(r===startRow&&board[r+2*dir][c]==='.'){
+          moves.push({from:[r,c],to:[r+2*dir,c],piece:p,dp:[r+dir,c]});
+        }
+      }
+      // captures
+      for(const dc of [-1,1]){
+        const nr=r+dir,nc=c+dc;
+        if(!inB(nr,nc)) continue;
+        const tgt=board[nr][nc];
+        if(tgt!=='.'&&sideOf(tgt)!==turn){
+          pushPawn(moves,r,c,nr,nc,board,turn,tgt);
+        }
+        // en passant
+        if(ep&&ep[0]===nr&&ep[1]===nc){
+          moves.push({from:[r,c],to:[nr,nc],piece:p,ep:true,cap:board[r][nc]});
+        }
+      }
+    } else if(up==='N'){
+      for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+        const nr=r+dr,nc=c+dc;
+        if(!inB(nr,nc)) continue;
+        const tgt=board[nr][nc];
+        if(tgt==='.'||sideOf(tgt)!==turn)
+          moves.push({from:[r,c],to:[nr,nc],piece:p,cap:tgt==='.'?null:tgt});
+      }
+    } else if(up==='B'||up==='R'||up==='Q'){
+      const dirs=[];
+      if(up!=='R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      if(up!=='B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      for(const [dr,dc] of dirs){
+        let nr=r+dr,nc=c+dc;
+        while(inB(nr,nc)){
+          const tgt=board[nr][nc];
+          if(tgt==='.'){moves.push({from:[r,c],to:[nr,nc],piece:p,cap:null})}
+          else{
+            if(sideOf(tgt)!==turn) moves.push({from:[r,c],to:[nr,nc],piece:p,cap:tgt});
+            break;
+          }
+          nr+=dr;nc+=dc;
+        }
+      }
+    } else if(up==='K'){
+      for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++){
+        if(!dr&&!dc) continue;
+        const nr=r+dr,nc=c+dc;
+        if(!inB(nr,nc)) continue;
+        const tgt=board[nr][nc];
+        if(tgt==='.'||sideOf(tgt)!==turn)
+          moves.push({from:[r,c],to:[nr,nc],piece:p,cap:tgt==='.'?null:tgt});
+      }
+      // castling
+      const row=turn==='w'?7:1 ? (turn==='w'?7:0) : 0; // fix
+    }
+  }
+  // castling separately (cleaner)
+  const kr=turn==='w'?7:0;
+  const K=turn==='w'?'K':'k',R=turn==='w'?'R':'r';
+  if(board[kr][4]===K){
+    const canK=turn==='w'?castling.wK:castling.bK;
+    const canQ=turn==='w'?castling.wQ:castling.bQ;
+    if(canK&&board[kr][5]==='.'&&board[kr][6]==='.'&&board[kr][7]===R){
+      if(!sqAttacked(board,kr,4,turn)&&!sqAttacked(board,kr,5,turn)&&!sqAttacked(board,kr,6,turn))
+        moves.push({from:[kr,4],to:[kr,6],piece:K,castle:'K'});
+    }
+    if(canQ&&board[kr][1]==='.'&&board[kr][2]==='.'&&board[kr][3]==='.'&&board[kr][0]===R){
+      if(!sqAttacked(board,kr,4,turn)&&!sqAttacked(board,kr,3,turn)&&!sqAttacked(board,kr,2,turn))
+        moves.push({from:[kr,4],to:[kr,2],piece:K,castle:'Q'});
+    }
+  }
+  return moves;
+}
+function pushPawn(moves,r,c,nr,nc,board,turn,cap){
+  const promoRow=turn==='w'?0:7;
+  const p=turn==='w'?'P':'p';
+  if(nr===promoRow){
+    for(const q of (turn==='w'?['Q','R','B','N']:['q','r','b','n'])){
+      moves.push({from:[r,c],to:[nr,nc],piece:p,cap:cap||null,promo:q});
+    }
+  } else {
+    moves.push({from:[r,c],to:[nr,nc],piece:p,cap:cap||null});
+  }
+}
+function sqAttacked(board,r,c,bySideDefender){
+  // is [r,c] attacked by the opponent of bySideDefender?
+  const att=bySideDefender==='w'?'b':'w';
+  // pawns
+  const dir=att==='w'?-1:1;
+  for(const dc of [-1,1]){
+    const nr=r-dir,nc=c+dc;  // pawn of att at [nr,nc] attacks [nr+dir, nc... ] actually simpler:
+  }
+  // Simpler: scan all opponent pieces pseudo
+  for(let i=0;i<8;i++) for(let j=0;j<8;j++){
+    const p=board[i][j]; if(p==='.') continue;
+    if(sideOf(p)!==att) continue;
+    const up=p.toUpperCase();
+    if(up==='P'){
+      const d=att==='w'?-1:1;
+      if(i+d===r&&(j-1===c||j+1===c)) return true;
+    } else if(up==='N'){
+      for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])
+        if(i+dr===r&&j+dc===c) return true;
+    } else if(up==='K'){
+      if(Math.abs(i-r)<=1&&Math.abs(j-c)<=1&&!(i===r&&j===c)) return true;
+    } else {
+      const dirs=[];
+      if(up!=='R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      if(up!=='B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      for(const [dr,dc] of dirs){
+        let nr=i+dr,nc=j+dc;
+        while(inB(nr,nc)){
+          if(nr===r&&nc===c) return true;
+          if(board[nr][nc]!=='.') break;
+          nr+=dr;nc+=dc;
+        }
+      }
+    }
+  }
+  return false;
+}
+function findKing(board,side){
+  const K=side==='w'?'K':'k';
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++) if(board[r][c]===K) return [r,c];
+  return null;
+}
+function inCheck(board,side){
+  const k=findKing(board,side);
+  if(!k) return false;
+  return sqAttacked(board,k[0],k[1],side);
+}
+function applyMove(board,m){
+  const nb=cloneBoard(board);
+  const [fr,fc]=m.from,[tr,tc]=m.to;
+  nb[tr][tc]=m.promo||m.piece;
+  nb[fr][fc]='.';
+  if(m.ep){
+    nb[fr][tc]='.';
+  }
+  if(m.castle){
+    const row=fr;
+    if(m.castle==='K'){nb[row][5]=nb[row][7];nb[row][7]='.'}
+    else{nb[row][3]=nb[row][0];nb[row][0]='.'}
+  }
+  return nb;
+}
+function genLegal(s){
+  const pseudo=genPseudo(s.board,s.turn,s.castling,s.ep);
+  const legal=[];
+  for(const m of pseudo){
+    const nb=applyMove(s.board,m);
+    if(!inCheck(nb,s.turn)) legal.push(m);
+  }
+  return legal;
+}
+
+function makeMove(m){
+  // save history
+  state.history.push({
+    board:cloneBoard(state.board),
+    turn:state.turn,castling:{...state.castling},ep:state.ep?[...state.ep]:null,
+    captured:{w:state.captured.w.slice(),b:state.captured.b.slice()}
+  });
+
+  const [fr,fc]=m.from,[tr,tc]=m.to;
+  const moving=state.board[fr][fc];
+
+  // capture
+  let captured=null;
+  if(m.ep){captured=state.board[fr][tc];state.board[fr][tc]='.'}
+  else if(state.board[tr][tc]!=='.') captured=state.board[tr][tc];
+  if(captured){
+    const capSide=sideOf(captured);
+    state.captured[capSide==='w'?'b':'w'].push(captured);
+  }
+
+  state.board[tr][tc]=m.promo||moving;
+  state.board[fr][fc]='.';
+
+  // castling rook move
+  if(m.castle){
+    const row=fr;
+    if(m.castle==='K'){state.board[row][5]=state.board[row][7];state.board[row][7]='.'}
+    else{state.board[row][3]=state.board[row][0];state.board[row][0]='.'}
+  }
+
+  // update castling rights
+  if(moving==='K'){state.castling.wK=false;state.castling.wQ=false}
+  if(moving==='k'){state.castling.bK=false;state.castling.bQ=false}
+  if(fr===7&&fc===0) state.castling.wQ=false;
+  if(fr===7&&fc===7) state.castling.wK=false;
+  if(fr===0&&fc===0) state.castling.bQ=false;
+  if(fr===0&&fc===7) state.castling.bK=false;
+  if(tr===7&&tc===0) state.castling.wQ=false;
+  if(tr===7&&tc===7) state.castling.wK=false;
+  if(tr===0&&tc===0) state.castling.bQ=false;
+  if(tr===0&&tc===7) state.castling.bK=false;
+
+  // en passant target
+  state.ep=null;
+  if(moving.toUpperCase()==='P'&&Math.abs(tr-fr)===2){
+    state.ep=[(tr+fr)/2,tc];
+  }
+
+  // sounds + fireworks
+  const playerMove = state.turn==='w'; // before turn flip
+  if(m.castle){
+    playSfx('castle');
+    if(playerMove){miniFx(m.to,'#ffd93d',20);state.didCastle=true;unlock('castled')}
+  }
+  else if(captured){
+    playSfx('capture');
+    if(playerMove){
+      const val=PVAL[captured.toUpperCase()];
+      const colors=val>=5?'#ff3b3b':val>=3?'#ff9a3d':'#7CFC00';
+      miniFx(m.to,colors,20+val*8);
+    }
+  }
+  else playSfx('move');
+
+  state.turn=state.turn==='w'?'b':'w';
+  state.selected=null;state.legalForSel=[];
+
+  render();
+
+  // check
+  if(inCheck(state.board,state.turn)){
+    playSfx('check');
+    setTimeout(()=>highlightCheck(),50);
+  }
+
+  const legal=genLegal(state);
+  if(legal.length===0){
+    setTimeout(()=>endGame(inCheck(state.board,state.turn)?'mate':'stale'),400);
+    return;
+  }
+
+  updateStatus();
+
+  // AI turn?
+  if(state.turn==='b'){
+    setTimeout(aiMove, 500);
+  }
+}
+
+function undoMove(){
+  if(state.history.length<2) return;
+  // undo 2 moves (player + AI) if possible
+  const h1=state.history.pop();
+  state.board=h1.board;state.turn=h1.turn;state.castling=h1.castling;state.ep=h1.ep;
+  state.captured=h1.captured;
+  if(state.turn==='b'&&state.history.length){
+    const h2=state.history.pop();
+    state.board=h2.board;state.turn=h2.turn;state.castling=h2.castling;state.ep=h2.ep;
+    state.captured=h2.captured;
+  }
+  state.selected=null;state.legalForSel=[];
+  playSfx('click');render();updateStatus();
+}
+
+/* =========================================================
+   AI
+========================================================= */
+const PVAL={P:1,N:3,B:3.2,R:5,Q:9,K:0};
+function evalBoard(b){
+  let s=0;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=b[r][c]; if(p==='.') continue;
+    const v=PVAL[p.toUpperCase()];
+    s += isWhite(p) ? v : -v;
+  }
+  return s;
+}
+function randomMove(moves){return moves[Math.floor(Math.random()*moves.length)]}
+
+function bestMoveShallow(s,depth){
+  const moves=genLegal(s);
+  if(moves.length===0) return null;
+  // Shuffle for variety
+  moves.sort(()=>Math.random()-0.5);
+  let best=moves[0],bestV=s.turn==='w'?-Infinity:Infinity;
+  for(const m of moves){
+    const saved={board:s.board,turn:s.turn,castling:{...s.castling},ep:s.ep,captured:s.captured};
+    // simulate
+    const nb=applyMove(s.board,m);
+    const ns={...s,board:nb,turn:s.turn==='w'?'b':'w',castling:updateCastlingRights(s.castling,m),ep:null};
+    const v=minimax(ns,depth-1,-Infinity,Infinity);
+    if(s.turn==='w'?v>bestV:v<bestV){bestV=v;best=m}
+  }
+  return best;
+}
+function updateCastlingRights(c,m){
+  const nc={...c};
+  const [fr,fc]=m.from,[tr,tc]=m.to;
+  if(m.piece==='K'){nc.wK=false;nc.wQ=false}
+  if(m.piece==='k'){nc.bK=false;nc.bQ=false}
+  if(fr===7&&fc===0) nc.wQ=false;
+  if(fr===7&&fc===7) nc.wK=false;
+  if(fr===0&&fc===0) nc.bQ=false;
+  if(fr===0&&fc===7) nc.bK=false;
+  if(tr===7&&tc===0) nc.wQ=false;
+  if(tr===7&&tc===7) nc.wK=false;
+  if(tr===0&&tc===0) nc.bQ=false;
+  if(tr===0&&tc===7) nc.bK=false;
+  return nc;
+}
+function minimax(s,d,alpha,beta){
+  if(d===0) return evalBoard(s.board) + (Math.random()-0.5)*0.1;
+  const moves=genLegal(s);
+  if(moves.length===0){
+    if(inCheck(s.board,s.turn)) return s.turn==='w'?-9999:9999;
+    return 0;
+  }
+  if(s.turn==='w'){
+    let best=-Infinity;
+    for(const m of moves){
+      const nb=applyMove(s.board,m);
+      const ns={...s,board:nb,turn:'b',castling:updateCastlingRights(s.castling,m),ep:null};
+      const v=minimax(ns,d-1,alpha,beta);
+      if(v>best) best=v;
+      alpha=Math.max(alpha,v);
+      if(beta<=alpha) break;
+    }
+    return best;
+  } else {
+    let best=Infinity;
+    for(const m of moves){
+      const nb=applyMove(s.board,m);
+      const ns={...s,board:nb,turn:'w',castling:updateCastlingRights(s.castling,m),ep:null};
+      const v=minimax(ns,d-1,alpha,beta);
+      if(v<best) best=v;
+      beta=Math.min(beta,v);
+      if(beta<=alpha) break;
+    }
+    return best;
+  }
+}
+
+function aiMove(){
+  const moves=genLegal(state);
+  if(moves.length===0) return;
+  let m;
+  if(level===0){
+    // beginner: random, but if can avoid hanging queen? nope, just random
+    m=randomMove(moves);
+  } else if(level===1){
+    // easy: capture if possible (greedy), else random
+    const caps=moves.filter(x=>x.cap);
+    if(caps.length && Math.random()<0.7){
+      caps.sort((a,b)=>PVAL[b.cap.toUpperCase()]-PVAL[a.cap.toUpperCase()]);
+      m=caps[0];
+    } else m=randomMove(moves);
+  } else if(level===2){
+    m=bestMoveShallow(state,2);
+  } else {
+    m=bestMoveShallow(state,3);
+  }
+  if(m) makeMove(m);
+}
+
+/* =========================================================
+   Render
+========================================================= */
+function render(){
+  const board=document.getElementById('board');
+  board.innerHTML='';
+  const flipped=state.flipped;
+  for(let i=0;i<64;i++){
+    const r=flipped?7-Math.floor(i/8):Math.floor(i/8);
+    const c=flipped?7-(i%8):i%8;
+    const sq=document.createElement('div');
+    sq.className='sq '+(((r+c)%2===0)?'l':'d');
+    sq.dataset.r=r;sq.dataset.c=c;
+    const p=state.board[r][c];
+    if(p!=='.'){
+      const span=document.createElement('span');
+      span.className='piece';
+      span.textContent=PIECES[p];
+      span.style.color=isWhite(p)?'#fff':'#111';
+      span.style.textShadow=isWhite(p)?'0 0 3px #000, 1px 1px 0 #555':'0 0 2px #fff';
+      sq.appendChild(span);
+    }
+    if(state.selected&&state.selected[0]===r&&state.selected[1]===c) sq.classList.add('sel');
+    for(const m of state.legalForSel){
+      if(m.to[0]===r&&m.to[1]===c){
+        sq.classList.add(state.board[r][c]==='.'&&!m.ep?'move':'cap');
+      }
+    }
+    sq.addEventListener('click',()=>onSquare(r,c));
+    board.appendChild(sq);
+  }
+  // captured
+  document.getElementById('capTop').innerHTML=state.captured.b.map(p=>PIECES[p]).join('');
+  document.getElementById('capBot').innerHTML=state.captured.w.map(p=>PIECES[p]).join('');
+  // check highlight
+  if(inCheck(state.board,state.turn)) highlightCheck();
+}
+function highlightCheck(){
+  const k=findKing(state.board,state.turn);
+  if(!k) return;
+  document.querySelectorAll('.sq').forEach(sq=>{
+    if(+sq.dataset.r===k[0]&&+sq.dataset.c===k[1]) sq.classList.add('check');
+  });
+}
+
+function onSquare(r,c){
+  if(state.pendingPromotion) return;
+  if(state.turn!=='w') return; // player is white
+  const p=state.board[r][c];
+  if(state.selected){
+    const mv=state.legalForSel.find(m=>m.to[0]===r&&m.to[1]===c);
+    if(mv){
+      // check promotion — if multiple promo variants, show picker
+      const promos=state.legalForSel.filter(m=>m.to[0]===r&&m.to[1]===c&&m.promo);
+      if(promos.length){
+        askPromotion(promos);
+        return;
+      }
+      maybeWarnAndMove(mv);
+      return;
+    }
+    if(p!=='.'&&sideOf(p)==='w'){
+      selectSquare(r,c);return;
+    }
+    state.selected=null;state.legalForSel=[];hideTutor();render();
+  } else if(p!=='.'&&sideOf(p)==='w'){
+    selectSquare(r,c);
+  }
+}
+function selectSquare(r,c){
+  state.selected=[r,c];
+  const all=genLegal(state);
+  state.legalForSel=all.filter(m=>m.from[0]===r&&m.from[1]===c);
+  playSfx('select');render();
+  showTutor(state.board[r][c]);
+}
+function askPromotion(promos){
+  state.pendingPromotion=promos;
+  const host=document.getElementById('promoChoices');
+  host.innerHTML='';
+  const unique=[...new Set(promos.map(m=>m.promo))];
+  unique.forEach(pr=>{
+    const b=document.createElement('button');
+    b.textContent=PIECES[pr];
+    b.onclick=()=>{
+      const m=promos.find(x=>x.promo===pr);
+      closeModal('promoModal');
+      state.pendingPromotion=null;
+      makeMove(m);
+    };
+    host.appendChild(b);
+  });
+  openModal('promoModal');
+}
+
+function flipBoard(){state.flipped=!state.flipped;render();playSfx('click')}
+
+/* =========================================================
+   UI helpers
+========================================================= */
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function updateStatus(){
+  const s=document.getElementById('status');
+  const moves=genLegal(state);
+  let txt='';
+  if(moves.length===0){
+    txt = inCheck(state.board,state.turn)?t('mate'):t('stale');
+  } else if(inCheck(state.board,state.turn)){
+    txt = t('check')+' '+(state.turn==='w'?t('yourTurn'):t('aiTurn'));
+  } else {
+    txt = state.turn==='w'?t('yourTurn'):t('aiTurn');
+  }
+  s.innerHTML=`<span class="emoji">${state.turn==='w'?'😀':'🤖'}</span>${txt}`;
+}
+
+function endGame(kind){
+  const title=document.getElementById('endTitle');
+  const text=document.getElementById('endText');
+  const emo=document.getElementById('endEmoji');
+  if(kind==='mate'){
+    const playerWon = state.turn==='b';
+    if(playerWon){
+      title.textContent=t('youWin');emo.textContent='🏆';
+      if(user){
+        user.stats.w++;saveUser();renderStats();
+        unlock('first_win');
+        if(user.stats.w>=5) unlock('wins_5');
+        if(user.stats.w>=10) unlock('wins_10');
+        if(state.gameLevel===1) unlock('beat_easy');
+        if(state.gameLevel===2) unlock('beat_med');
+        if(state.gameLevel===3) unlock('beat_hard');
+        if(state.cleanGame) unlock('no_blunder');
+        // Stars: 1=win, +1 if cleanGame, +1 if also castled
+        let stars=1;
+        if(state.cleanGame) stars++;
+        if(state.didCastle) stars++;
+        awardStars(state.gameLevel,stars);
+        text.textContent = '⭐'.repeat(stars) + (lang==='ka'?' ვარსკვლავი!':' stars!');
+      }
+      playSfx('win');fireworks(3500);
+    } else {
+      title.textContent=t('youLose');emo.textContent='😢';
+      if(user){user.stats.l++;saveUser();renderStats()}
+      playSfx('lose');
+      text.textContent='';
+    }
+  } else {
+    title.textContent=t('draw');emo.textContent='🤝';
+    text.textContent=t('stale');
+    if(user){user.stats.d++;saveUser();renderStats()}
+    playSfx('click');
+  }
+  openModal('endModal');
+}
+
+function newGame(){
+  initGame();render();updateStatus();playSfx('click');
+  closeMenu();
+  if(user) unlock('first_play');
+}
+
+/* =========================================================
+   View switching (home <-> game)
+========================================================= */
+function startPlay(){
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('game').classList.add('show');
+  document.getElementById('homeBtn').classList.add('show');
+  newGame();
+  playSfx('click');
+  if(actx&&actx.state==='suspended') actx.resume();
+}
+function goHome(){
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('game').classList.remove('show');
+  document.getElementById('puzzles').classList.remove('show');
+  document.getElementById('homeBtn').classList.remove('show');
+  hideTutor();
+  playSfx('click');
+  renderStats();renderProfile();renderAchievements();renderStreak();renderLevels();
+}
+function closeMenu(){/* legacy no-op for openRename */}
+
+/* =========================================================
+   Fireworks
+========================================================= */
+const fxCanvas=document.getElementById('fx');
+const fxCtx=fxCanvas.getContext('2d');
+function resizeFx(){fxCanvas.width=innerWidth;fxCanvas.height=innerHeight}
+resizeFx();addEventListener('resize',resizeFx);
+let particles=[];
+// Mini firework at a board square — uses board element rect
+function miniFx(boardPos, color, count=25){
+  const board=document.getElementById('board');
+  if(!board) return;
+  const rect=board.getBoundingClientRect();
+  const cell=rect.width/8;
+  const r=state.flipped?7-boardPos[0]:boardPos[0];
+  const c=state.flipped?7-boardPos[1]:boardPos[1];
+  const x=rect.left+(c+0.5)*cell;
+  const y=rect.top+(r+0.5)*cell;
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2;
+    const sp=2+Math.random()*5;
+    particles.push({
+      x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+      life:40+Math.random()*25,age:0,
+      c:color,size:1.5+Math.random()*2.5
+    });
+  }
+  if(!fxRunning) runFx();
+}
+let fxRunning=false;
+function runFx(){
+  fxRunning=true;
+  function tick(){
+    fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+    particles=particles.filter(p=>{
+      p.age++;p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.vx*=0.99;
+      const alpha=1-p.age/p.life;
+      fxCtx.globalAlpha=Math.max(0,alpha);
+      fxCtx.fillStyle=p.c;
+      fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.size,0,Math.PI*2);fxCtx.fill();
+      return p.age<p.life;
+    });
+    fxCtx.globalAlpha=1;
+    if(particles.length){requestAnimationFrame(tick)}
+    else{fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);fxRunning=false}
+  }
+  requestAnimationFrame(tick);
+}
+
+function fireworks(dur=2000){
+  const end=Date.now()+dur;
+  function burst(){
+    const x=Math.random()*fxCanvas.width;
+    const y=Math.random()*fxCanvas.height*.6+40;
+    const hue=Math.random()*360;
+    const n=40+Math.random()*30;
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2;
+      const sp=2+Math.random()*5;
+      particles.push({
+        x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+        life:60+Math.random()*30,age:0,
+        c:`hsl(${hue+Math.random()*40},100%,60%)`,
+        size:2+Math.random()*2
+      });
+    }
+    beep(200+Math.random()*600,.15,'triangle',.15);
+    if(Date.now()<end) setTimeout(burst,200+Math.random()*300);
+  }
+  burst();
+  if(!fxRunning) runFx();
+}
+
+/* =========================================================
+   Boot
+========================================================= */
+function spawnBgDeco(){
+  const host=document.getElementById('bgDeco');
+  if(!host) return;
+  // Clouds drifting across
+  const cloudEmojis=['☁️','⛅','🌤️','☁️','☁️'];
+  for(let i=0;i<5;i++){
+    const c=document.createElement('div');
+    c.className='cloud';
+    c.textContent=cloudEmojis[i%cloudEmojis.length];
+    c.style.top=(5+Math.random()*40)+'%';
+    c.style.fontSize=(40+Math.random()*40)+'px';
+    const dur=40+Math.random()*40;
+    c.style.animationDuration=dur+'s';
+    c.style.animationDelay=(-Math.random()*dur)+'s';
+    host.appendChild(c);
+  }
+  // Floating chess pieces decoration
+  const pieces=['♛','♞','♜','♝','♚','♟'];
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');
+    p.className='piece-deco';
+    p.textContent=pieces[i%pieces.length];
+    p.style.left=(5+Math.random()*90)+'%';
+    p.style.top=(15+Math.random()*75)+'%';
+    p.style.fontSize=(30+Math.random()*30)+'px';
+    p.style.color=['#ff6b9d','#ffd93d','#9b8cff','#7CFC00','#ff9a3d'][i%5];
+    p.style.animationDelay=(-Math.random()*6)+'s';
+    p.style.animationDuration=(5+Math.random()*4)+'s';
+    host.appendChild(p);
+  }
+}
+
+function showWelcomeFireworks(){
+  setTimeout(()=>{playSfx('select');fireworks(800)},200);
+}
+
+/* =========================================================
+   PWA — Service worker + install prompt
+========================================================= */
+let deferredPrompt=null;
+function setupPWA(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  }
+  window.addEventListener('beforeinstallprompt', e=>{
+    e.preventDefault();
+    deferredPrompt=e;
+    document.getElementById('installBtn').style.display='block';
+  });
+  window.addEventListener('appinstalled', ()=>{
+    deferredPrompt=null;
+    document.getElementById('installBtn').style.display='none';
+    fireworks(2000);
+  });
+}
+async function installApp(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome}=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  if(outcome==='accepted') document.getElementById('installBtn').style.display='none';
+  playSfx('click');
+}
+
+/* =========================================================
+   Tutor — piece info + blunder warning
+========================================================= */
+const PIECE_INFO={
+  ka:{
+    P:{name:'პიონი',desc:'წინ დადის 1 უჯრით (პირველ სვლაზე — 2). ჭამს დიაგონალურად. ბოლო რიგზე — გადაიქცევა!'},
+    N:{name:'ცხენი',desc:'„L" ფორმით ხტება — 2+1. ერთადერთი ფიგურა, რომელიც სხვებზე გადახტება!'},
+    B:{name:'მსმელი',desc:'დიაგონალურად დადის რამდენიც გინდა.'},
+    R:{name:'ეტლი',desc:'სწორად დადის — ჰორიზონტალურად ან ვერტიკალურად.'},
+    Q:{name:'დედოფალი',desc:'ყველაზე ძლიერია! ყველა მიმართულებით დადის.'},
+    K:{name:'მეფე',desc:'1 უჯრით ნებისმიერ მიმართულებით. დაიცავი — თუ მოეკიდება, წააგებ!'}
+  },
+  en:{
+    P:{name:'Pawn',desc:'Moves 1 square forward (2 on first move). Captures diagonally. Promotes on the last rank!'},
+    N:{name:'Knight',desc:'Jumps in an "L" — 2 then 1. The only piece that can leap over others!'},
+    B:{name:'Bishop',desc:'Slides any number of squares diagonally.'},
+    R:{name:'Rook',desc:'Slides straight — horizontally or vertically.'},
+    Q:{name:'Queen',desc:'The strongest! Slides in any direction.'},
+    K:{name:'King',desc:'Moves 1 square in any direction. Protect it — checkmate ends the game!'}
+  }
+};
+function showTutor(piece){
+  const info=PIECE_INFO[lang][piece.toUpperCase()];
+  if(!info) return;
+  const el=document.getElementById('tutor');
+  el.innerHTML=`<div class="pic">${PIECES[piece]}</div>
+    <div class="txt"><b>${info.name}</b>${info.desc}</div>`;
+  el.classList.add('show');
+  clearTimeout(window._tutTo);
+  window._tutTo=setTimeout(()=>el.classList.remove('show'),4500);
+}
+function hideTutor(){document.getElementById('tutor').classList.remove('show')}
+
+/* Blunder detection — naive: if best opponent reply captures more than we gain */
+let pendingMove=null;
+function detectBlunder(m){
+  // Simulate move
+  const nb=applyMove(state.board,m);
+  // Check if our piece would be captured next move with no compensation
+  const movedPiece=m.promo||m.piece;
+  const movedVal=PVAL[movedPiece.toUpperCase()];
+  const capturedNow=m.cap?PVAL[m.cap.toUpperCase()]:0;
+  // Find opponent's best capture on our destination square
+  const oppMoves=genPseudo(nb,'b',state.castling,null);
+  let bestOppCap=0;
+  for(const om of oppMoves){
+    if(om.to[0]===m.to[0]&&om.to[1]===m.to[1]){
+      // Can our piece be recaptured? Check if any of our pieces defend
+      const nb2=applyMove(nb,om);
+      const ourMoves=genPseudo(nb2,'w',state.castling,null);
+      let recap=0;
+      for(const wm of ourMoves){
+        if(wm.to[0]===m.to[0]&&wm.to[1]===m.to[1]){
+          recap=Math.max(recap,wm.cap?PVAL[wm.cap.toUpperCase()]:0);
+        }
+      }
+      const lossNet=movedVal-recap;
+      if(lossNet>bestOppCap) bestOppCap=lossNet;
+    }
+  }
+  // Net for us = capturedNow - bestOppCap; if very negative, blunder
+  const net=capturedNow-bestOppCap;
+  if(net<=-3 && bestOppCap>=3) return {loss:bestOppCap,net};
+  return null;
+}
+function maybeWarnAndMove(m){
+  // Only warn on level >= 1 (skip beginner) and when the move puts a valuable piece in danger
+  if(level===0){makeMove(m);return}
+  const b=detectBlunder(m);
+  if(b){
+    pendingMove=m;
+    const pieceName=PIECE_INFO[lang][(m.promo||m.piece).toUpperCase()].name;
+    document.getElementById('blunderText').textContent=
+      lang==='ka'
+        ? `შენი ${pieceName} ${b.loss} ქულის ღირებულებას კარგავ! ნამდვილად?`
+        : `Your ${pieceName} can be lost (${b.loss} pts)! Are you sure?`;
+    openModal('blunderModal');
+    return;
+  }
+  makeMove(m);
+}
+function confirmBlunder(){
+  closeModal('blunderModal');
+  const m=pendingMove;pendingMove=null;
+  if(m){state.cleanGame=false;makeMove(m)}
+}
+function cancelBlunder(){
+  closeModal('blunderModal');
+  pendingMove=null;
+  state.selected=null;state.legalForSel=[];render();
+  playSfx('click');
+}
+
+/* =========================================================
+   Achievements + streak + stars
+========================================================= */
+const ACHIEVEMENTS=[
+  {id:'first_play',em:'🎮',ka:'პირველი თამაში',en:'First Game'},
+  {id:'first_win', em:'🏆',ka:'პირველი მოგება',en:'First Win'},
+  {id:'wins_5',    em:'🌟',ka:'5 მოგება',en:'5 Wins'},
+  {id:'wins_10',   em:'⭐',ka:'10 მოგება',en:'10 Wins'},
+  {id:'beat_easy', em:'🐰',ka:'მოიგო ადვილი',en:'Beat Easy'},
+  {id:'beat_med',  em:'🐯',ka:'მოიგო საშუალო',en:'Beat Medium'},
+  {id:'beat_hard', em:'🦁',ka:'მოიგო რთული',en:'Beat Hard'},
+  {id:'puzzle_1',  em:'🧩',ka:'პირველი პაზლი',en:'First Puzzle'},
+  {id:'puzzle_5',  em:'💡',ka:'5 პაზლი',en:'5 Puzzles'},
+  {id:'streak_3',  em:'🔥',ka:'3 დღე ზედიზედ',en:'3-Day Streak'},
+  {id:'no_blunder',em:'🛡️',ka:'მოგება შეცდომის გარეშე',en:'Clean Win'},
+  {id:'castled',   em:'🏰',ka:'როქირება!',en:'Castled!'},
+];
+function ensureProgress(){
+  if(!user.ach) user.ach={};
+  if(!user.stars) user.stars=[0,0,0,0]; // best stars per level
+  if(!user.streak) user.streak={count:0,last:null};
+  if(!user.puzzlesSolved) user.puzzlesSolved=[];
+}
+function unlock(id){
+  if(!user) return;
+  ensureProgress();
+  if(user.ach[id]) return;
+  user.ach[id]=Date.now();
+  saveUser();
+  renderAchievements();
+  toast((lang==='ka'?'ჯილდო! ':'Achievement! ')+achLabel(id));
+  playSfx('win');fireworks(1200);
+}
+function achLabel(id){
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  return a?(a.em+' '+a[lang]):id;
+}
+function renderAchievements(){
+  const g=document.getElementById('achGrid');
+  if(!g||!user) return;
+  ensureProgress();
+  g.innerHTML=ACHIEVEMENTS.map(a=>{
+    const ok=!!user.ach[a.id];
+    return `<div class="ach ${ok?'unlocked':''}" title="${a[lang]}">
+      <span class="em">${a.em}</span>
+      <div class="nm">${a[lang]}</div>
+    </div>`;
+  }).join('');
+}
+function updateStreak(){
+  ensureProgress();
+  const today=new Date().toDateString();
+  if(user.streak.last===today) return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  user.streak.count = (user.streak.last===yesterday) ? user.streak.count+1 : 1;
+  user.streak.last=today;
+  saveUser();
+  if(user.streak.count>=3) unlock('streak_3');
+}
+function renderStreak(){
+  const el=document.getElementById('streakBox');
+  if(!el||!user) return;
+  ensureProgress();
+  if(user.streak.count<=0){el.textContent='';return}
+  el.textContent = (lang==='ka'?'🔥 ':'🔥 ')+user.streak.count+' '+(lang==='ka'?'დღე ზედიზედ!':'day streak!');
+}
+function awardStars(forLevel,starsEarned){
+  ensureProgress();
+  if(starsEarned>user.stars[forLevel]){
+    user.stars[forLevel]=starsEarned;
+    saveUser();renderLevels();
+  }
+}
+
+/* Toast notification */
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){
+    el=document.createElement('div');el.id='toast';
+    el.style.cssText='position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#fff;color:#2d1b69;padding:12px 20px;border-radius:20px;border:3px solid #ffd93d;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:400;font-weight:bold;max-width:90vw;text-align:center;opacity:0;transition:opacity .3s';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg;el.style.opacity='1';
+  clearTimeout(window._toastTo);
+  window._toastTo=setTimeout(()=>el.style.opacity='0',2800);
+}
+
+/* =========================================================
+   Puzzles
+========================================================= */
+// Puzzles in FEN-like rows, white to move; solution = first move from notation [from_r,from_c,to_r,to_c]
+const PUZZLES=[
+  {
+    title:{ka:'მატი 1 სვლაში — დედოფალი',en:'Mate in 1 — Queen'},
+    hint:{ka:'მიაყენე დედოფალი მეფის გვერდით!',en:'Bring the queen next to the king!'},
+    board:[
+      ['k','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['K','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','Q']
+    ],
+    solution:[7,7,0,7]
+  },
+  {
+    title:{ka:'უკანა რიგის მატი',en:'Back-rank Mate'},
+    hint:{ka:'ეტლი ბოლო რიგზე — გასაქცევი არსად!',en:'Rook to the back rank — no escape!'},
+    board:[
+      ['.','.','.','.','.','.','.','k'],
+      ['.','.','.','.','.','.','p','p'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','K','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['R','.','.','.','.','.','.','.']
+    ],
+    solution:[7,0,0,0]
+  },
+  {
+    title:{ka:'ცხენის ფორკი!',en:'Knight Fork!'},
+    hint:{ka:'ცხენი თავს დაესხას მეფსაც და ეტლსაც!',en:'The knight attacks the king and the rook at once!'},
+    board:[
+      ['.','.','r','.','.','.','k','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','N','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','K','.','.','.']
+    ],
+    solution:[3,5,1,4]
+  },
+  {
+    title:{ka:'ორი ეტლის მატი',en:'Two-Rook Mate'},
+    hint:{ka:'მეორე ეტლი ბოლო რიგზე! 7-ე რიგი უკვე დახურულია.',en:'Second rook to the back rank! 7th rank is already covered.'},
+    board:[
+      ['.','.','.','.','k','.','.','.'],
+      ['.','.','.','.','.','.','.','R'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','R','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','K','.','.','.']
+    ],
+    solution:[4,6,0,6]
+  },
+  {
+    title:{ka:'მოიგე დედოფალი!',en:'Win the Queen!'},
+    hint:{ka:'ცხენი იპოვის უფასო კერძს!',en:'The knight finds a free meal!'},
+    board:[
+      ['.','.','.','.','k','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','q','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','N','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','.','.','.','.'],
+      ['.','.','.','.','K','.','.','.']
+    ],
+    solution:[4,4,2,3]
+  }
+];
+let puzzleIdx=0;
+let puzzleState=null;
+function startPuzzles(){
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('puzzles').classList.add('show');
+  document.getElementById('homeBtn').classList.add('show');
+  puzzleIdx=0;loadPuzzle();
+  playSfx('click');
+  if(actx&&actx.state==='suspended') actx.resume();
+}
+function loadPuzzle(){
+  const p=PUZZLES[puzzleIdx];
+  puzzleState={
+    board:cloneBoard(p.board),turn:'w',
+    castling:{wK:false,wQ:false,bK:false,bQ:false},
+    ep:null,history:[],captured:{w:[],b:[]},
+    selected:null,legalForSel:[],pendingPromotion:null,flipped:false,
+    solved:false
+  };
+  document.getElementById('puzzleInfo').innerHTML=`
+    <div class="num">${(lang==='ka'?'პაზლი':'Puzzle')} ${puzzleIdx+1}/${PUZZLES.length}</div>
+    <div class="goal">${p.title[lang]}</div>
+    <div class="hint">💡 ${p.hint[lang]}</div>`;
+  document.getElementById('puzzleStatus').innerHTML=
+    `<span class="emoji">🤔</span>${lang==='ka'?'შენი სვლაა!':'Your turn!'}`;
+  renderPuzzle();
+}
+function renderPuzzle(){
+  const board=document.getElementById('puzzleBoard');
+  board.innerHTML='';
+  for(let i=0;i<64;i++){
+    const r=Math.floor(i/8),c=i%8;
+    const sq=document.createElement('div');
+    sq.className='sq '+(((r+c)%2===0)?'l':'d');
+    const p=puzzleState.board[r][c];
+    if(p!=='.'){
+      const span=document.createElement('span');
+      span.className='piece';span.textContent=PIECES[p];
+      span.style.color=isWhite(p)?'#fff':'#111';
+      span.style.textShadow=isWhite(p)?'0 0 3px #000, 1px 1px 0 #555':'0 0 2px #fff';
+      sq.appendChild(span);
+    }
+    if(puzzleState.selected&&puzzleState.selected[0]===r&&puzzleState.selected[1]===c) sq.classList.add('sel');
+    for(const m of puzzleState.legalForSel){
+      if(m.to[0]===r&&m.to[1]===c){
+        sq.classList.add(puzzleState.board[r][c]==='.'?'move':'cap');
+      }
+    }
+    sq.addEventListener('click',()=>onPuzzleSquare(r,c));
+    board.appendChild(sq);
+  }
+}
+function onPuzzleSquare(r,c){
+  if(puzzleState.solved) return;
+  const p=puzzleState.board[r][c];
+  if(puzzleState.selected){
+    const mv=puzzleState.legalForSel.find(m=>m.to[0]===r&&m.to[1]===c);
+    if(mv){checkPuzzleMove(mv);return}
+    if(p!=='.'&&sideOf(p)==='w'){
+      puzzleState.selected=[r,c];
+      const all=genLegal(puzzleState);
+      puzzleState.legalForSel=all.filter(m=>m.from[0]===r&&m.from[1]===c);
+      playSfx('select');renderPuzzle();return;
+    }
+    puzzleState.selected=null;puzzleState.legalForSel=[];renderPuzzle();
+  } else if(p!=='.'&&sideOf(p)==='w'){
+    puzzleState.selected=[r,c];
+    const all=genLegal(puzzleState);
+    puzzleState.legalForSel=all.filter(m=>m.from[0]===r&&m.from[1]===c);
+    playSfx('select');renderPuzzle();
+  }
+}
+function checkPuzzleMove(m){
+  const sol=PUZZLES[puzzleIdx].solution;
+  const correct = m.from[0]===sol[0]&&m.from[1]===sol[1]&&m.to[0]===sol[2]&&m.to[1]===sol[3];
+  if(correct){
+    puzzleState.board=applyMove(puzzleState.board,m);
+    puzzleState.solved=true;
+    puzzleState.selected=null;puzzleState.legalForSel=[];
+    renderPuzzle();
+    document.getElementById('puzzleStatus').innerHTML=
+      `<span class="emoji">🎉</span>${lang==='ka'?'სწორია! 🌟':'Correct! 🌟'}`;
+    playSfx('win');fireworks(2000);
+    ensureProgress();
+    if(!user.puzzlesSolved.includes(puzzleIdx)){
+      user.puzzlesSolved.push(puzzleIdx);
+      saveUser();
+    }
+    if(user.puzzlesSolved.length>=1) unlock('puzzle_1');
+    if(user.puzzlesSolved.length>=5) unlock('puzzle_5');
+    setTimeout(()=>{if(puzzleIdx<PUZZLES.length-1) nextPuzzle()},2500);
+  } else {
+    playSfx('lose');
+    document.getElementById('puzzleStatus').innerHTML=
+      `<span class="emoji">😅</span>${lang==='ka'?'არასწორი — ცადე სხვა!':'Not quite — try another!'}`;
+    puzzleState.selected=null;puzzleState.legalForSel=[];renderPuzzle();
+  }
+}
+function nextPuzzle(){
+  if(puzzleIdx<PUZZLES.length-1){puzzleIdx++;loadPuzzle();playSfx('click')}
+  else {goHome();toast(lang==='ka'?'ყველა პაზლი შევსრულდა! 🎊':'All puzzles done! 🎊')}
+}
+function prevPuzzle(){
+  if(puzzleIdx>0){puzzleIdx--;loadPuzzle();playSfx('click')}
+}
+function resetPuzzle(){loadPuzzle();playSfx('click')}
+
+function boot(){
+  spawnBgDeco();
+  applyLang();
+  document.getElementById('sndOn').classList.toggle('active',soundOn);
+  document.getElementById('sndOff').classList.toggle('active',!soundOn);
+  document.getElementById('langKa').classList.toggle('active',lang==='ka');
+  document.getElementById('langEn').classList.toggle('active',lang==='en');
+  // Always start game immediately — no registration wall
+  if(!loadUser()){
+    // auto guest
+    user={
+      name: lang==='ka'?'პატარა მოთამაშე':'Little Player',
+      avatar: AVATARS[Math.floor(Math.random()*AVATARS.length)],
+      stats:{w:0,l:0,d:0}
+    };
+    tmpAvatar=user.avatar;
+    saveUser();
+    showWelcomeFireworks();
+  }
+  ensureProgress();
+  updateStreak();
+  renderProfile();renderStats();renderAchievements();renderStreak();renderLevels();
+  initGame();render();updateStatus();
+  setupPWA();
+
+  // Submit on Enter inside name input
+  document.getElementById('nameInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter') registerUser();
+  });
+}
+boot();
+
+// Resume audio on first interaction
+addEventListener('pointerdown',()=>{if(actx&&actx.state==='suspended') actx.resume()},{once:true});
+</script>
+</body>
+</html>
